@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscriptions radar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#10223a;--mute:#56667b;--line:#dde5ee;--card:#f2f7fb;--sky:#4fb3e8;--acc:#ff7a1a;
+  --red:#c62f2f;--amber:#b77900;--blue:#1f7fb8;--green:#2f7d4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{background:var(--sky);color:#0b1d33;padding-block:28px 22px}
+h1{font:600 clamp(30px,5vw,44px)/1.05 Outfit,Inter,sans-serif;margin:0 0 6px}
+h2{font:600 22px/1.15 Outfit,Inter,sans-serif;margin:0 0 8px}
+.sub{margin:0 0 18px;font-size:16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.fig{background:rgba(255,255,255,.6);border-radius:10px;padding:10px 14px}
+.fig b{display:block;font:600 26px/1.1 Outfit,Inter,sans-serif}
+.fig span{font-size:13px}
+main{padding-block:20px 48px;max-width:1240px}
+.week{background:var(--card);border-radius:12px;padding:16px 18px;margin-bottom:20px}
+.week ul{margin:6px 0 10px;padding-left:20px}.week li{margin:4px 0;max-width:80ch}
+.meta{color:var(--mute);font-size:13px}
+button{font:500 14px Inter,sans-serif;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+button[disabled]{opacity:.55;cursor:wait}
+button:focus-visible,tr:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.warn{color:var(--red);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.chips button{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;min-height:36px;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:2px solid var(--line);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:#fafcfe}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tool b{display:block}.tool span{color:var(--mute);font-size:13px}
+.st{display:inline-block;font-weight:600;font-size:12px;border-radius:999px;padding:2px 9px;color:#fff;white-space:nowrap}
+.why{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.bar{height:6px;background:var(--line);border-radius:3px;width:90px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sky)}
+.detail td{background:var(--card);padding:14px 16px}
+.detail h3{font-size:14px;margin:0 0 4px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.msg{background:#fff;border-left:3px solid var(--sky);padding:8px 12px;margin:6px 0;white-space:pre-wrap}
+.detail ul{margin:0;padding-left:18px}
+footer{color:var(--mute);font-size:13px;padding-block:0 32px}
+@media(max-width:640px){thead{display:none}tr.row{display:grid;grid-template-columns:1fr 1fr;padding-block:8px;border-bottom:1px solid var(--line)}
+  tr.row td{border:0;padding:3px 6px 3px 0}tr.row td.tool{grid-column:1/-1}.detail td{display:block}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Subscriptions radar</h1>
+  <p class="sub" id="sub">Loading…</p>
+  <div class="figs" id="figs"></div>
+</header>
+<main class="band">
+  <section class="week" aria-live="polite">
+    <h2>This week</h2>
+    <div id="week"><p class="meta">Loading…</p></div>
+    <button id="regen">Write a fresh summary</button>
+    <button class="ghost" id="dl" hidden>Download the raw output</button>
+  </section>
+  <div class="chips" id="chips"></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Tool</th><th>Status</th><th>Notice by</th><th>Cost a year</th><th>Seats used</th><th>Owner</th><th>Inbox</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</main>
+<footer class="band">Plain code works out every date, cost and status; Claude only writes the summary, the recommendations and the draft notes, and its answer is checked against the data. Nothing is ever cancelled, bought or sent. Click a tool for detail.</footer>
+
+<script>
+{
+// The challenge is set on Monday 18 January 2027. Add ?today=YYYY-MM-DD to the address to see another date.
+const TODAY = new URLSearchParams(location.search).get('today') || '2027-01-18';
+const COLOURS = {'Notice missed':'var(--red)','Act now':'var(--red)','At risk':'var(--acc)','Review due':'var(--amber)',
+                 'Overlap':'var(--blue)','Underused':'var(--blue)','OK':'var(--green)'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
+const fmt = (iso, wd) => { if (!iso) return 'Monthly'; const d = new Date(iso + 'T12:00:00Z');
+  return d.toLocaleDateString('en-GB', {weekday: wd ? 'short' : undefined, day:'numeric', month:'short', timeZone:'UTC'}); };
+let data, ai = null, aiMeta = null, raw = null, filter = 'All', open = null, csv = {};
+
+async function post(useAi) {
+  const r = await fetch('/api/radar', {method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({tools_csv: csv.tools, inbox_csv: csv.inbox, today: TODAY, ai: useAi})});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+}
+
+function header() {
+  const c = data.counts, d = new Date(TODAY + 'T12:00:00Z');
+  document.getElementById('sub').textContent = `Week of ${fmt(TODAY, true)} ${d.getUTCFullYear()} · ${data.tools.length} tools`;
+  const figs = [[gbp(data.totals.spend), 'a year on software'], [gbp(data.totals.unused), 'a year on unused seats'],
+    [c['Notice missed'] + c['Act now'], 'decisions due this week'], [c['At risk'], 'at risk of failing']];
+  document.getElementById('figs').innerHTML = figs.map(([b, s]) => `<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+
+function week() {
+  const el = document.getElementById('week');
+  if (!ai) { el.innerHTML = '<p class="meta">No summary yet. Write one with the button below.</p>'; return; }
+  const probs = aiMeta.problems || [];
+  el.innerHTML = `<ul>${ai.summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+    <p class="meta">Written by ${esc(aiMeta.model || 'Claude')}${aiMeta.generated ? ' on ' + esc(aiMeta.generated.replace('T', ' at ').replace('+00:00', ' UTC')) : ''}${aiMeta.usage ? `, ${aiMeta.usage.input_tokens.toLocaleString()} tokens in, ${aiMeta.usage.output_tokens.toLocaleString()} out` : ''}. Recommendations are inside each tool.</p>
+    ${probs.length ? `<p class="warn">Checks on the AI's answer: ${probs.map(esc).join('; ')}</p>` : ''}`;
+}
+
+function chips() {
+  const names = ['All', 'Needs a decision', ...Object.keys(COLOURS).filter(s => data.counts[s])];
+  document.getElementById('chips').innerHTML = names.map(n => {
+    const k = n === 'All' ? data.tools.length : n === 'Needs a decision' ? data.tools.filter(t => t.needs_decision).length : data.counts[n];
+    return `<button aria-pressed="${n === filter}" data-f="${esc(n)}">${esc(n)} (${k})</button>`; }).join('');
+}
+
+function rows() {
+  const recs = Object.fromEntries((ai?.actions || []).map(a => [a.tool, a]));
+  const list = data.tools.filter(t => filter === 'All' || (filter === 'Needs a decision' ? t.needs_decision : t.status === filter));
+  document.getElementById('rows').innerHTML = list.map(t => {
+    const pct = t.seats_paid ? Math.round(100 * (t.seats_used_last_30_days ?? 0) / t.seats_paid) : null;
+    const r = recs[t.tool], isOpen = open === t.tool;
+    const main = `<tr class="row" tabindex="0" data-t="${esc(t.tool)}" aria-expanded="${isOpen}">
+      <td class="tool"><b>${esc(t.tool)}</b><span>${esc(t.used_for)}</span></td>
+      <td><span class="st" style="background:${COLOURS[t.status]}">${esc(t.status)}</span><span class="why">${esc(t.why)}</span></td>
+      <td class="num">${fmt(t.notice_deadline, true)}</td>
+      <td class="num">${gbp(t.cost_per_year_gbp)}</td>
+      <td class="num">${pct === null ? 'Usage based' : `${t.seats_used_last_30_days} of ${t.seats_paid}<div class="bar"><i style="width:${pct}%"></i></div>`}</td>
+      <td>${esc(t.owner)}</td>
+      <td class="num">${t.mentions.length ? t.mentions.length + ' message' + (t.mentions.length > 1 ? 's' : '') : ''}</td></tr>`;
+    if (!isOpen) return main;
+    return main + `<tr class="detail"><td colspan="7"><div class="dgrid">
+      <div><h3>Recommendation</h3>${r ? `<p><b>${esc(r.action)}${r.action === 'Cut seats' && r.seats_to_keep != null ? ' to ' + r.seats_to_keep : ''}.</b> ${esc(r.reason)} Approval: ${esc(r.needs_approval)}.</p>
+          <div class="msg">${esc(r.message_to_owner)}</div><button class="ghost" data-copy="${esc(t.tool)}">Copy note to ${esc(t.owner.split(' ')[0])}</button>`
+        : `<p class="meta">${t.needs_decision ? 'No recommendation yet. Write a fresh summary.' : 'Nothing to decide.'}</p>`}</div>
+      <div><h3>What the data says</h3><ul>
+        ${t.renews ? `<li>Renews ${fmt(t.renews)}, notice by ${fmt(t.notice_deadline, true)}</li>` : `<li>${esc(t.billing)} billing, no notice period</li>`}
+        ${t.unused_seat_cost_per_year_gbp ? `<li>${t.idle} unused seats, about ${gbp(t.unused_seat_cost_per_year_gbp)} a year</li>` : ''}
+        ${t.flags.map(f => `<li>${esc(f)}</li>`).join('')}${t.notes ? `<li>Note: ${esc(t.notes)}</li>` : ''}</ul></div>
+      ${t.mentions.length ? `<div><h3>In the inbox</h3><ul>${t.mentions.map(m => `<li>${esc(m.time)}, ${esc(m.from)}: ${esc(m.text)}</li>`).join('')}</ul></div>` : ''}
+    </div></td></tr>`;
+  }).join('');
+}
+
+function draw() { header(); week(); chips(); rows(); document.getElementById('dl').hidden = !raw; }
+
+document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; chips(); rows(); } });
+document.getElementById('rows').addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) { const r = (ai?.actions || []).find(a => a.tool === c.dataset.copy);
+    try { await navigator.clipboard.writeText(r.message_to_owner); c.textContent = 'Copied'; } catch { c.textContent = 'Select the text to copy'; } return; }
+  const row = e.target.closest('tr.row'); if (row) { open = open === row.dataset.t ? null : row.dataset.t; rows(); }
+});
+document.getElementById('rows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr.row')) e.target.click(); });
+document.getElementById('regen').addEventListener('click', async e => {
+  const b = e.target; b.disabled = true; b.textContent = 'Asking Claude, about 30 seconds…';
+  try { const j = await post(true);
+    if (j.ai) { data = j; raw = j; ai = j.ai; aiMeta = {model: j.model, generated: j.generated, usage: j.usage, problems: j.ai_problems}; draw(); }
+    else document.getElementById('week').insertAdjacentHTML('beforeend', `<p class="warn">${esc(j.ai_error)}</p>`);
+  } catch (err) { document.getElementById('week').insertAdjacentHTML('beforeend', `<p class="warn">${esc(err.message)}</p>`); }
+  b.disabled = false; b.textContent = 'Write a fresh summary';
+});
+
+document.getElementById('dl').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(raw, null, 1)], {type: 'application/json'}));
+  a.download = `radar-output-${raw.today}.json`; a.click();
+});
+
+(async () => {
+  try {
+    [csv.tools, csv.inbox] = await Promise.all(['data/tools.csv', 'data/inbox.csv'].map(f => fetch(f).then(r => r.ok ? r.text() : '')));
+    data = await post(false);
+    try { const l = await fetch('data/latest.json'); if (l.ok) { const j = await l.json();
+      if (j.today === TODAY && j.ai) { raw = j; ai = j.ai; aiMeta = {model: j.model, generated: j.generated, usage: j.usage, problems: j.ai_problems}; } } } catch {}
+    draw();
+  } catch (err) { document.getElementById('sub').textContent = 'Could not load the radar: ' + err.message; }
+})();
+}
+</script>
+</body>
+</html>

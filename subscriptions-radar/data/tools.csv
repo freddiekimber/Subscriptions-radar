@@ -1,0 +1,26 @@
+tool,used_for,owner,seats_paid,seats_active_last_30d,cost_per_year_gbp,billing,renewal_date,notice_period_days,auto_renews,notes
+Slack,Team chat,Jess Carter,26,26,2496,Annual,2027-09-01,30,Yes,
+Notion,Docs and wiki,Jess Carter,26,24,2080,Annual,2027-06-14,30,Yes,
+Google Workspace,Email and calendar,Jess Carter,26,26,3744,Monthly,,0,Yes,
+HubSpot,CRM,Ana Bello,8,7,9600,Annual,2027-05-03,60,Yes,
+Apollo,Sales prospecting data,Ana Bello,12,3,14400,Annual,2027-02-17,30,Yes,Bought for the 2025 outbound push. Notice must be in writing to our account rep.
+Lemlist,Outbound email,Ana Bello,4,4,2832,Annual,2027-08-20,30,Yes,
+Zoom,Video calls,Jess Carter,10,9,1560,Annual,2027-04-11,30,Yes,
+Loom,Screen recordings,Tom Reyes,10,2,1200,Monthly,,0,Yes,
+Otter,Meeting notes,Tom Reyes,6,5,1150,Annual,2027-07-02,30,Yes,
+Fireflies,Meeting notes,Ana Bello,6,4,1368,Annual,2027-03-29,30,Yes,Sales started using this in the summer.
+Figma,Design,Luca Moretti,3,3,540,Annual,2027-10-19,30,Yes,
+Linear,Engineering tickets,Luca Moretti,12,12,1152,Annual,2027-06-30,30,Yes,
+Zapier,Automations,Priya Shah (left in November),1,1,5880,Annual,2027-03-08,30,Yes,41 live automations. Nobody else has the login.
+Make,Automations,Luca Moretti,1,1,348,Monthly,,0,Yes,
+Docusign,Contracts,Ana Bello,3,2,1080,Annual,2027-05-22,30,Yes,
+1Password,Passwords,Jess Carter,26,19,1872,Annual,2027-09-12,30,Yes,
+Xero,Accounting,Raj Mehta,2,2,504,Monthly,,0,Yes,
+Pleo,Expenses and cards,Raj Mehta,26,22,1404,Monthly,,0,Yes,
+Deel,Contractor payroll,Raj Mehta,,,2388,Monthly,,0,Yes,
+Ashby,Hiring,Marco,5,3,6000,Annual,2027-10-05,60,Yes,
+Intercom,Customer support,Tom Reyes,5,5,7128,Annual,2027-11-15,60,Yes,
+Snowflake,Data delivery,Luca Moretti,,,21600,Monthly,,0,Yes,Usage based.
+AWS,Infrastructure,Luca Moretti,,,96000,Monthly,,0,Yes,Usage based. Paid on the company card ending 4417. Card expires 01/27.
+Typeform,Forms and surveys,Priya Shah (left in November),1,0,348,Annual,2027-01-20,0,Yes,Last used in March 2026.
+Canva,Graphics,Jess Carter,5,1,450,Annual,2027-02-28,0,Yes,
