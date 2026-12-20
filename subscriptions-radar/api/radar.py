@@ -7,7 +7,7 @@ Nothing is ever cancelled, bought or sent.
 
 POST /api/radar  {"tools_csv": "...", "inbox_csv": "...", "today": "YYYY-MM-DD", "ai": true|false}
 """
-import csv, io, json, os, re, urllib.request
+import csv, io, json, os, re, urllib.error, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler
 
@@ -136,7 +136,8 @@ needs the founders ("Founder"); fixing access or cutting monthly seats can be do
 Answer by calling the weekly_report tool once:
 - summary: 3 to 5 short sentences on what needs action this week and what is at risk, most urgent first.
 - actions: one entry per tool given. reason: at most 25 words. message_to_owner: at most 60 words,
-  to the owner by first name, plain and friendly. seats_to_keep only for Cut seats, otherwise null."""
+  to the owner by first name, plain and friendly. Give seats_to_keep only for Cut seats.
+Do not answer in plain text; always use the tool."""
 
 # Asking for the answer as a tool call makes the API return it as structured data,
 # so a stray quote mark in Claude's wording can't break it.
@@ -152,7 +153,7 @@ REPORT_TOOL = {
                 "properties": {
                     "tool": {"type": "string"},
                     "action": {"type": "string", "enum": ACTIONS},
-                    "seats_to_keep": {"type": ["integer", "null"]},
+                    "seats_to_keep": {"type": "integer", "description": "Only for Cut seats"},
                     "reason": {"type": "string"},
                     "needs_approval": {"type": "string", "enum": ["Founder", "Owner", "None"]},
                     "message_to_owner": {"type": "string"},
@@ -179,14 +180,21 @@ def ask_claude(payload):
     if not key:
         raise RuntimeError("No ANTHROPIC_API_KEY is set, so the AI summary is off")
     body = {"model": MODEL, "max_tokens": 4000, "system": SYSTEM,
-            "tools": [REPORT_TOOL], "tool_choice": {"type": "tool", "name": "weekly_report"},
+            "tools": [REPORT_TOOL],   # not forced: the newest models reject a forced tool_choice
             "messages": [{"role": "user", "content": json.dumps(payload, indent=1)}]}
     req = urllib.request.Request(
         os.environ.get("ANTHROPIC_API_URL", "https://api.anthropic.com/v1/messages"),
         data=json.dumps(body).encode(), method="POST",
         headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        out = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            out = json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            detail = json.load(e).get("error", {}).get("message", "")
+        except Exception:
+            detail = ""
+        raise RuntimeError(f"Claude API error {e.code}: {detail or e.reason}")
     for b in out.get("content", []):
         if b.get("type") == "tool_use" and isinstance(b.get("input"), dict):
             return b["input"], out.get("usage", {})
