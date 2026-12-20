@@ -3,68 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Subscriptions radar</title>
+<title>Specter subscriptions tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#10223a;--mute:#56667b;--line:#dde5ee;--card:#f2f7fb;--sky:#4fb3e8;--acc:#ff7a1a;
-  --red:#c62f2f;--amber:#b77900;--blue:#1f7fb8;--green:#2f7d4f}
+:root{color-scheme:light;--paper:#f7f0e4;--grid:rgba(40,52,84,.065);--ink:#1c1c1a;--mute:#5d6270;--line:#ddd5c5;--card:#fcf8f1;
+  --blue:#3b5aa8;--blue-soft:#eaedf6;--blue-line:#bcc6e0;--red:#a63f2e;--acc:#b5592a;--amber:#9a6c14;--green:#4a7454}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+body{margin:0;color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
 .band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-header{background:var(--sky);color:#0b1d33;padding-block:28px 22px}
-h1{font:600 clamp(30px,5vw,44px)/1.05 Outfit,Inter,sans-serif;margin:0 0 6px}
-h2{font:600 22px/1.15 Outfit,Inter,sans-serif;margin:0 0 8px}
-.sub{margin:0 0 18px;font-size:16px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
-.fig{background:rgba(255,255,255,.6);border-radius:10px;padding:10px 14px}
-.fig b{display:block;font:600 26px/1.1 Outfit,Inter,sans-serif}
-.fig span{font-size:13px}
-main{padding-block:20px 48px;max-width:1240px}
-.week{background:var(--card);border-radius:12px;padding:16px 18px;margin-bottom:20px}
-.week ul{margin:6px 0 10px;padding-left:20px}.week li{margin:4px 0;max-width:80ch}
-.meta{color:var(--mute);font-size:13px}
-button{font:500 14px Inter,sans-serif;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer}
-button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
-button[disabled]{opacity:.55;cursor:wait}
-button:focus-visible,tr:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono{font:500 12px/1.2 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+header{padding-block:56px 30px;text-align:center}
+header .mono{color:var(--blue);margin:0 0 14px}
+h1{font:600 clamp(40px,7vw,78px)/1.02 Newsreader,Georgia,serif;letter-spacing:-.015em;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 30px;font-size:16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;max-width:1040px;margin:0 auto;text-align:left}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.fig b{display:block;font:600 32px/1.1 Newsreader,Georgia,serif}
+.fig span{font-size:13px;color:var(--mute)}
+main{max-width:1240px;margin:0 auto;padding-block:8px 48px}
+.week{background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:12px;margin:0 0 26px;overflow:hidden;box-shadow:0 8px 24px rgba(40,52,84,.07)}
+.week .mono{color:var(--blue);padding:9px 16px;border-bottom:1px solid var(--blue-line);background:#f2f4fa}
+.week .in{padding:16px 20px 20px}
+.week ul{margin:0 0 16px;padding-left:20px;font:400 19px/1.5 Newsreader,Georgia,serif;color:#2c4685}
+.week li{margin:5px 0;max-width:78ch}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.meta{color:var(--mute);font-size:14px}
+button{font:500 14px Inter,sans-serif;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:999px;padding:10px 20px;min-height:42px;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue);border-color:var(--blue-line)}
+button[disabled]{opacity:.6;cursor:wait}
+button:focus-visible,tr:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .warn{color:var(--red);font-size:14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
-.chips button{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;min-height:36px;font-size:13px}
-.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.scroll{overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:6px 14px;min-height:36px;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 18px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:2px solid var(--line);padding:8px 10px 8px 0}
-td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
-tr.row{cursor:pointer}tr.row:hover td{background:#fafcfe}
+th{text-align:left;font:500 11px/1.2 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--ink);padding:12px 10px 10px 0}
+td{border-bottom:1px solid var(--line);padding:12px 10px 12px 0;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tr.row{cursor:pointer}tr.row:hover td{background:#f6f0e4}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.tool b{display:block}.tool span{color:var(--mute);font-size:13px}
-.st{display:inline-block;font-weight:600;font-size:12px;border-radius:999px;padding:2px 9px;color:#fff;white-space:nowrap}
-.why{display:block;color:var(--mute);font-size:13px;margin-top:2px}
-.bar{height:6px;background:var(--line);border-radius:3px;width:90px;margin-top:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--sky)}
-.detail td{background:var(--card);padding:14px 16px}
-.detail h3{font-size:14px;margin:0 0 4px}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
-.msg{background:#fff;border-left:3px solid var(--sky);padding:8px 12px;margin:6px 0;white-space:pre-wrap}
+.tool b{display:block;font:600 17px/1.25 Newsreader,Georgia,serif}.tool span{color:var(--mute);font-size:13px}
+.st{display:inline-block;font:600 12px/1.6 Inter,sans-serif;border-radius:999px;padding:0 10px;white-space:nowrap;color:var(--c);border:1px solid var(--c);background:#fff}
+.why{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.bar{height:5px;background:var(--line);border-radius:3px;width:90px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.detail td{background:#f4eee2;padding:16px 18px}
+.detail h3{font:500 11px/1.2 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:0 0 8px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.msg{background:#fff;border:1px solid var(--blue-line);border-left:3px solid var(--blue);border-radius:6px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;font:400 16px/1.5 Newsreader,Georgia,serif}
 .detail ul{margin:0;padding-left:18px}
-footer{color:var(--mute);font-size:13px;padding-block:0 32px}
-@media(max-width:640px){thead{display:none}tr.row{display:grid;grid-template-columns:1fr 1fr;padding-block:8px;border-bottom:1px solid var(--line)}
-  tr.row td{border:0;padding:3px 6px 3px 0}tr.row td.tool{grid-column:1/-1}.detail td{display:block}}
+footer{color:var(--mute);font-size:13px;padding-block:0 40px;text-align:center;max-width:820px;margin:0 auto}
+@media(max-width:640px){header{padding-block:36px 22px}thead{display:none}tr.row{display:grid;grid-template-columns:1fr 1fr;padding-block:10px;border-bottom:1px solid var(--line)}
+  tr.row td{border:0;padding:3px 6px 3px 0}tr.row td.tool{grid-column:1/-1}.detail td{display:block}.scroll{padding:4px 12px}}
 </style>
 </head>
 <body>
 <header class="band">
-  <h1>Subscriptions radar</h1>
+  <p class="mono">Specter · weekly review</p>
+  <h1>Subscriptions tracker</h1>
   <p class="sub" id="sub">Loading…</p>
   <div class="figs" id="figs"></div>
 </header>
 <main class="band">
   <section class="week" aria-live="polite">
-    <h2>This week</h2>
-    <div id="week"><p class="meta">Loading…</p></div>
-    <button id="regen">Write a fresh summary</button>
-    <button class="ghost" id="dl" hidden>Download the raw output</button>
+    <div class="mono">This week</div>
+    <div class="in">
+      <div id="week"><p class="meta">Loading…</p></div>
+      <div class="acts"><button id="regen">Write a fresh summary</button><button class="ghost" id="dl" hidden>Download the raw output</button></div>
+    </div>
   </section>
   <div class="chips" id="chips"></div>
   <div class="scroll"><table>
@@ -101,12 +110,11 @@ function header() {
 }
 
 function week() {
+  // Only the bullets are shown. The model, time, token counts and the checks on the AI's answer
+  // stay in the raw output (Download the raw output) for anyone who wants to audit it.
   const el = document.getElementById('week');
   if (!ai) { el.innerHTML = '<p class="meta">No summary yet. Write one with the button below.</p>'; return; }
-  const probs = aiMeta.problems || [];
-  el.innerHTML = `<ul>${ai.summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-    <p class="meta">Written by ${esc(aiMeta.model || 'Claude')}${aiMeta.generated ? ' on ' + esc(aiMeta.generated.replace('T', ' at ').replace('+00:00', ' UTC')) : ''}${aiMeta.usage ? `, ${aiMeta.usage.input_tokens.toLocaleString()} tokens in, ${aiMeta.usage.output_tokens.toLocaleString()} out` : ''}. Recommendations are inside each tool.</p>
-    ${probs.length ? `<p class="warn">Checks on the AI's answer: ${probs.map(esc).join('; ')}</p>` : ''}`;
+  el.innerHTML = `<ul>${ai.summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`;
 }
 
 function chips() {
@@ -124,7 +132,7 @@ function rows() {
     const r = recs[t.tool], isOpen = open === t.tool;
     const main = `<tr class="row" tabindex="0" data-t="${esc(t.tool)}" aria-expanded="${isOpen}">
       <td class="tool"><b>${esc(t.tool)}</b><span>${esc(t.used_for)}</span></td>
-      <td><span class="st" style="background:${COLOURS[t.status]}">${esc(t.status)}</span><span class="why">${esc(t.why)}</span></td>
+      <td><span class="st" style="--c:${COLOURS[t.status]}">${esc(t.status)}</span><span class="why">${esc(t.why)}</span></td>
       <td class="num">${fmt(t.notice_deadline, true)}</td>
       <td class="num">${gbp(t.cost_per_year_gbp)}</td>
       <td class="num">${pct === null ? 'Usage based' : `${t.seats_used_last_30_days} of ${t.seats_paid}<div class="bar"><i style="width:${pct}%"></i></div>`}</td>
