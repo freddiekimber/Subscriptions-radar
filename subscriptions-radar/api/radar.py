@@ -133,11 +133,36 @@ Do not recommend cutting a security or compliance tool because few people use it
 The Associate can spend up to £500 but cannot agree or end contracts alone. Ending, renewing or changing a contract
 needs the founders ("Founder"); fixing access or cutting monthly seats can be done with the owner ("Owner").
 
-Reply with only a JSON object:
-{{"summary": ["3 to 5 short sentences: what needs action this week and what is at risk, most urgent first"],
-  "actions": [{{"tool": str, "action": one of the actions, "seats_to_keep": int or null, "reason": "max 25 words",
-               "needs_approval": "Founder" | "Owner" | "None",
-               "message_to_owner": "max 60 words, to the owner by first name, plain and friendly"}}]}}"""
+Answer by calling the weekly_report tool once:
+- summary: 3 to 5 short sentences on what needs action this week and what is at risk, most urgent first.
+- actions: one entry per tool given. reason: at most 25 words. message_to_owner: at most 60 words,
+  to the owner by first name, plain and friendly. seats_to_keep only for Cut seats, otherwise null."""
+
+# Asking for the answer as a tool call makes the API return it as structured data,
+# so a stray quote mark in Claude's wording can't break it.
+REPORT_TOOL = {
+    "name": "weekly_report",
+    "description": "The weekly subscriptions summary and one recommended action per tool.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "summary": {"type": "array", "items": {"type": "string"}},
+            "actions": {"type": "array", "items": {
+                "type": "object",
+                "properties": {
+                    "tool": {"type": "string"},
+                    "action": {"type": "string", "enum": ACTIONS},
+                    "seats_to_keep": {"type": ["integer", "null"]},
+                    "reason": {"type": "string"},
+                    "needs_approval": {"type": "string", "enum": ["Founder", "Owner", "None"]},
+                    "message_to_owner": {"type": "string"},
+                },
+                "required": ["tool", "action", "reason", "needs_approval", "message_to_owner"],
+            }},
+        },
+        "required": ["summary", "actions"],
+    },
+}
 
 def facts(t):
     return {
@@ -154,6 +179,7 @@ def ask_claude(payload):
     if not key:
         raise RuntimeError("No ANTHROPIC_API_KEY is set, so the AI summary is off")
     body = {"model": MODEL, "max_tokens": 4000, "system": SYSTEM,
+            "tools": [REPORT_TOOL], "tool_choice": {"type": "tool", "name": "weekly_report"},
             "messages": [{"role": "user", "content": json.dumps(payload, indent=1)}]}
     req = urllib.request.Request(
         os.environ.get("ANTHROPIC_API_URL", "https://api.anthropic.com/v1/messages"),
@@ -161,8 +187,15 @@ def ask_claude(payload):
         headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
         out = json.load(r)
+    for b in out.get("content", []):
+        if b.get("type") == "tool_use" and isinstance(b.get("input"), dict):
+            return b["input"], out.get("usage", {})
+    # Fallback if the model answered in text after all.
     text = "".join(b.get("text", "") for b in out.get("content", []))
-    return json.loads(text[text.find("{"): text.rfind("}") + 1]), out.get("usage", {})
+    try:
+        return json.loads(text[text.find("{"): text.rfind("}") + 1]), out.get("usage", {})
+    except ValueError:
+        raise RuntimeError(f"Claude's answer couldn't be read (stop reason: {out.get('stop_reason')}). Try again.")
 
 def validate(ai, tools, totals):
     """Check the model's answer against the facts; drop what's wrong rather than trust it."""
