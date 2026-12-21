@@ -179,7 +179,7 @@ def ask_claude(payload):
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise RuntimeError("No ANTHROPIC_API_KEY is set, so the AI summary is off")
-    body = {"model": MODEL, "max_tokens": 4000, "system": SYSTEM,
+    body = {"model": MODEL, "max_tokens": 16000, "system": SYSTEM,
             "tools": [REPORT_TOOL],   # not forced: the newest models reject a forced tool_choice
             "messages": [{"role": "user", "content": json.dumps(payload, indent=1)}]}
     req = urllib.request.Request(
